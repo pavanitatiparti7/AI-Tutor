@@ -2,14 +2,16 @@ import { useParams, useLocation, Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { CategoryBadge } from '@/components/CategoryBadge';
 import { CodeBlock } from '@/components/CodeBlock';
+import { CodePlayground } from '@/components/CodePlayground';
 import { MermaidDiagram } from '@/components/MermaidDiagram';
 import { PatternCard } from '@/components/PatternCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { designPatterns, getAlternativePatterns, DesignPattern } from '@/data/designPatterns';
+import { designPatterns, getAlternativePatterns } from '@/data/designPatterns';
+import { getRunnableCode } from '@/data/runnableExamples';
 import { useProgress } from '@/context/ProgressContext';
-import { CheckCircle, XCircle, Trophy, BookOpen, ChevronLeft, Sparkles } from 'lucide-react';
+import { CheckCircle, XCircle, Trophy, BookOpen, ChevronLeft, Sparkles, Play } from 'lucide-react';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -143,6 +145,10 @@ export default function PatternDetail() {
           <TabsList className="bg-secondary mb-6">
             <TabsTrigger value="uml">UML Diagram</TabsTrigger>
             <TabsTrigger value="code">Java Code</TabsTrigger>
+            <TabsTrigger value="playground" className="flex items-center gap-1.5">
+              <Play className="w-3.5 h-3.5" />
+              Playground
+            </TabsTrigger>
             <TabsTrigger value="explanation">Explanation</TabsTrigger>
           </TabsList>
 
@@ -164,6 +170,23 @@ export default function PatternDetail() {
               </CardHeader>
               <CardContent>
                 <CodeBlock code={pattern.javaCode} language="java" />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="playground" className="animate-fade-in">
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Play className="w-5 h-5 text-primary" />
+                  Interactive Code Playground
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Modify the code and run it directly in your browser. Experiment with the pattern!
+                </p>
+              </CardHeader>
+              <CardContent>
+                <CodePlayground initialCode={getRunnableCode(pattern.id)} />
               </CardContent>
             </Card>
           </TabsContent>
