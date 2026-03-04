@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Code2, BookOpen, Trophy, BarChart3 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { Code2, BookOpen, Trophy, BarChart3, User, LogOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -11,6 +13,11 @@ const navItems = [
 
 export function Header() {
   const location = useLocation();
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+  };
 
   return (
     <header className="sticky top-0 z-50 glass-card border-b">
@@ -39,6 +46,41 @@ export function Header() {
             </Link>
           ))}
         </nav>
+
+        <div className="flex items-center gap-2">
+          {user ? (
+            <>
+              <Link to="/snippets">
+                <Button variant="ghost" size="sm" className="hidden sm:flex">
+                  My Snippets
+                </Button>
+              </Link>
+              <Link to="/profile">
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <User className="w-4 h-4" />
+                  <span className="hidden sm:inline">{user.displayName || 'Account'}</span>
+                </Button>
+              </Link>
+              <Button variant="ghost" size="sm" onClick={handleLogout}>
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">Sign Out</span>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost" size="sm">
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/signup">
+                <Button size="sm" className="bg-primary hover:bg-primary/90">
+                  Sign Up
+                </Button>
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

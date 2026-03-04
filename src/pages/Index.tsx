@@ -6,7 +6,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import { analyzeAndFindPattern, designPatterns } from '@/data/designPatterns';
 import { useProgress } from '@/context/ProgressContext';
-import { Sparkles, ArrowRight, Lightbulb, Code2, Layers, Workflow } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { Sparkles, ArrowRight, Lightbulb, Code2, Layers, Workflow, LogIn, UserPlus } from 'lucide-react';
 
 const exampleProblems = [
   {
@@ -31,9 +32,16 @@ export default function Index() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const navigate = useNavigate();
   const { addProblemSubmission } = useProgress();
+  const { user } = useAuth();
 
   const handleAnalyze = async () => {
     if (!problemStatement.trim()) return;
+    
+    // Redirect to login if not authenticated
+    if (!user) {
+      navigate('/signup');
+      return;
+    }
     
     setIsAnalyzing(true);
     addProblemSubmission();
@@ -82,6 +90,29 @@ export default function Index() {
               Describe your software design problem and get instant pattern recommendations 
               with UML diagrams, code examples, and interactive quizzes.
             </p>
+
+            {/* Auth CTA - Show if not logged in */}
+            {!user && (
+              <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+                <Button
+                  onClick={() => navigate('/signup')}
+                  size="lg"
+                  className="gap-2 glow-primary"
+                >
+                  <UserPlus className="w-5 h-5" />
+                  Sign Up Free
+                </Button>
+                <Button
+                  onClick={() => navigate('/login')}
+                  variant="outline"
+                  size="lg"
+                  className="gap-2"
+                >
+                  <LogIn className="w-5 h-5" />
+                  Sign In
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -89,6 +120,28 @@ export default function Index() {
       {/* Problem Input Section */}
       <section className="container mx-auto px-6 pb-20">
         <div className="max-w-3xl mx-auto space-y-8">
+          {/* Auth Prompt - Show if not logged in */}
+          {!user && (
+            <Card className="border-primary/50 bg-primary/5">
+              <CardContent className="p-6">
+                <div className="text-center space-y-4">
+                  <h3 className="text-lg font-semibold">Ready to Master Design Patterns?</h3>
+                  <p className="text-sm text-muted-foreground">Create your account to start learning with personalized progress tracking and saved code snippets.</p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Button onClick={() => navigate('/signup')} className="gap-2">
+                      <UserPlus className="w-4 h-4" />
+                      Create Account
+                    </Button>
+                    <Button onClick={() => navigate('/login')} variant="outline" className="gap-2">
+                      <LogIn className="w-4 h-4" />
+                      Sign In
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
           <Card className="glass-card glow-primary animate-fade-in">
             <CardContent className="p-6 space-y-4">
               <div className="flex items-center gap-3 mb-2">
@@ -112,6 +165,11 @@ export default function Index() {
                   <>
                     <Sparkles className="w-5 h-5 mr-2 animate-spin" />
                     Analyzing...
+                  </>
+                ) : !user ? (
+                  <>
+                    Sign Up to Analyze
+                    <ArrowRight className="w-5 h-5 ml-2" />
                   </>
                 ) : (
                   <>

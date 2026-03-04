@@ -187,6 +187,216 @@ export const quizQuestions: QuizQuestion[] = [
     correctIndex: 1,
     explanation: 'Decorator is perfect for stacking multiple optional enhancements. Each topping wraps the coffee and adds its price.',
     type: 'scenario'
+  },
+
+  // Builder questions
+  {
+    id: 'builder-1',
+    patternId: 'builder',
+    question: 'What is a key advantage of using the Builder pattern?',
+    options: [
+      'It ensures only one instance exists',
+      'It simplifies construction of complex objects with many parameters',
+      'It converts interfaces between incompatible classes',
+      'It allows adding behavior dynamically'
+    ],
+    correctIndex: 1,
+    explanation: 'Builder pattern excels at constructing complex objects with many optional parameters. It provides a fluent interface for setting properties step-by-step.',
+    type: 'concept'
+  },
+  {
+    id: 'builder-2',
+    patternId: 'builder',
+    question: 'You need to create a custom Computer with specific configurations: CPU, RAM, Storage, and optional GPU. Different customers want different combinations. Which pattern is best?',
+    options: [
+      'Prototype',
+      'Builder',
+      'Factory Method',
+      'Singleton'
+    ],
+    correctIndex: 1,
+    explanation: 'Builder pattern is ideal for creating objects with multiple optional properties. It provides a clean fluent interface for configuration.',
+    type: 'scenario'
+  },
+
+  // Prototype questions
+  {
+    id: 'prototype-1',
+    patternId: 'prototype',
+    question: 'What is the main benefit of the Prototype pattern?',
+    options: [
+      'It ensures only one instance of an object',
+      'It avoids expensive object creation by cloning',
+      'It converts between different interfaces',
+      'It simplifies object construction'
+    ],
+    correctIndex: 1,
+    explanation: 'Prototype pattern is used when object creation is expensive. Instead of creating from scratch, existing objects are cloned to create new instances.',
+    type: 'concept'
+  },
+  {
+    id: 'prototype-2',
+    patternId: 'prototype',
+    question: 'Your graphics application has many Shape objects with complex initialization. Creating them from scratch is slow. How can you improve performance?',
+    options: [
+      'Use Singleton for all shapes',
+      'Use Prototype to clone existing shapes',
+      'Use Factory Method to create shapes',
+      'Use Builder to construct shapes'
+    ],
+    correctIndex: 1,
+    explanation: 'Prototype pattern allows cloning existing shape objects, which is faster than creating them from scratch, especially for complex objects.',
+    type: 'scenario'
+  },
+
+  // Facade questions
+  {
+    id: 'facade-1',
+    patternId: 'facade',
+    question: 'What is the primary purpose of the Facade pattern?',
+    options: [
+      'To ensure only one instance exists',
+      'To simplify complex subsystems with a unified interface',
+      'To allow runtime algorithm switching',
+      'To enable object cloning'
+    ],
+    correctIndex: 1,
+    explanation: 'Facade provides a simplified, unified interface that hides the complexity of a subsystem, making it easier for clients to use.',
+    type: 'concept'
+  },
+  {
+    id: 'facade-2',
+    patternId: 'facade',
+    question: 'A computer system consists of CPU, Memory, and HardDrive classes with complex interactions. You want clients to start the computer easily. Which pattern helps?',
+    options: [
+      'Composite',
+      'Adapter',
+      'Facade',
+      'Decorator'
+    ],
+    correctIndex: 2,
+    explanation: 'Facade simplifies the complex interactions between CPU, Memory, and HardDrive by providing a unified start() method that handles all orchestration.',
+    type: 'scenario'
+  },
+
+  // Composite questions
+  {
+    id: 'composite-1',
+    patternId: 'composite',
+    question: 'What problem does the Composite pattern solve?',
+    options: [
+      'Creating immutable objects',
+      'Treating individual and composite objects uniformly in tree structures',
+      'Converting incompatible interfaces',
+      'Executing algorithms at different times'
+    ],
+    correctIndex: 1,
+    explanation: 'Composite pattern allows clients to treat leaf nodes and composite nodes (containers) uniformly in hierarchical structures.',
+    type: 'concept'
+  },
+  {
+    id: 'composite-2',
+    patternId: 'composite',
+    question: 'You\'re building a file system explorer with files and folders (which contain files and subfolders). How can you display size for both uniformly?',
+    options: [
+      'Use Strategy pattern',
+      'Use Decorator pattern',
+      'Use Composite pattern',
+      'Use State pattern'
+    ],
+    correctIndex: 2,
+    explanation: 'Composite pattern lets you treat files and directories uniformly. Both implement the same interface, so calculating total size works for both leaf (File) and composite (Directory) nodes.',
+    type: 'scenario'
+  },
+
+  // Command questions
+  {
+    id: 'command-1',
+    patternId: 'command',
+    question: 'What unique capability does the Command pattern enable?',
+    options: [
+      'Creating only one instance',
+      'Encapsulating requests as objects and supporting undo/redo',
+      'Simplifying complex subsystems',
+      'Changing behavior at runtime'
+    ],
+    correctIndex: 1,
+    explanation: 'Command pattern encapsulates requests as objects, enabling queuing, logging, and undo/redo functionality.',
+    type: 'concept'
+  },
+  {
+    id: 'command-2',
+    patternId: 'command',
+    question: 'A smart home app needs to support complex operations like "turn on lights, close blinds, adjust temperature" with undo capability. Which pattern is suitable?',
+    options: [
+      'Observer',
+      'State',
+      'Command',
+      'Strategy'
+    ],
+    correctIndex: 2,
+    explanation: 'Command pattern encapsulates each operation as an object, allowing them to be queued and supporting undo by maintaining command history.',
+    type: 'scenario'
+  },
+
+  // State questions
+  {
+    id: 'state-1',
+    patternId: 'state',
+    question: 'When should you use the State pattern?',
+    options: [
+      'When object creation is expensive',
+      'When behavior changes based on internal state and has large conditional logic',
+      'When you need to hide complexity',
+      'When you need to combine algorithms'
+    ],
+    correctIndex: 1,
+    explanation: 'State pattern eliminates conditional statements by encapsulating state-dependent behavior in separate state classes.',
+    type: 'concept'
+  },
+  {
+    id: 'state-2',
+    patternId: 'state',
+    question: 'A TCP connection has states: Closed, Established, and Listening. Actions allowed differ per state (e.g., can\'t send data when closed). How to handle this cleanly?',
+    options: [
+      'Use many if/else statements',
+      'Use Strategy pattern',
+      'Use State pattern',
+      'Use Singleton pattern'
+    ],
+    correctIndex: 2,
+    explanation: 'State pattern encapsulates each TCP state with its allowed operations. The connection delegates requests to the current state object.',
+    type: 'scenario'
+  },
+
+  // Template Method questions
+  {
+    id: 'template-1',
+    patternId: 'template-method',
+    question: 'What does the Template Method pattern define?',
+    options: [
+      'A way to create single instances',
+      'The skeleton of an algorithm with steps deferred to subclasses',
+      'A unified interface to complex subsystems',
+      'A way to switch algorithms at runtime'
+    ],
+    correctIndex: 1,
+    explanation: 'Template Method defines the algorithm\'s structure in a base class method, while subclasses override specific steps to customize behavior.',
+    type: 'concept'
+  },
+  {
+    id: 'template-2',
+    patternId: 'template-method',
+    question: 'You have data processors for CSV, JSON, and XML formats. All follow the same process: read data, parse data, display data. Parsing differs per format. Which pattern is appropriate?',
+    options: [
+      'Strategy',
+      'Template Method',
+      'Command',
+      'Builder'
+    ],
+    correctIndex: 1,
+    explanation: 'Template Method defines the common process (read→parse→display) while subclasses override the format-specific parsing step.',
+    type: 'scenario'
   }
 ];
 

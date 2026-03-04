@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
+import { progressService } from '@/services/ProgressService';
 
 interface PatternProgress {
   patternId: string;
@@ -17,6 +19,7 @@ interface ProgressData {
 
 interface ProgressContextType {
   progress: ProgressData;
+  synced: boolean;
   addProblemSubmission: () => void;
   markPatternLearned: (patternId: string) => void;
   addQuizResult: (patternId: string, score: number, total: number) => void;
@@ -33,14 +36,74 @@ const defaultProgress: ProgressData = {
 const ProgressContext = createContext<ProgressContextType | undefined>(undefined);
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [progress, setProgress] = useState<ProgressData>(() => {
     const saved = localStorage.getItem('designPatternProgress');
     return saved ? JSON.parse(saved) : defaultProgress;
   });
+  const [synced, setSynced] = useState(false);
 
+  // Load progress from Firebase when user logs in
+  useEffect(() => {
+    const loadFirebaseProgress = async () => {
+      if (user) {
+        try {
+          const firebaseProgress = await progressService.getUserProgress(user.uid);
+          if (firebaseProgress) {
+            // Convert Firebase data to local format
+            setProgress({
+              problemsSubmitted: 0,
+              patternsLearned: firebaseProgress.patternsCompleted,
+              quizResults: [],
+              patternProgress: firebaseProgress.patternsCompleted.map(patternId => ({
+                patternId,
+                learned: true,
+                quizzesTaken: 0,
+                bestScore: 0,
+                lastStudied: firebaseProgress.lastUpdated.toISOString()
+              }))
+            });
+          } else {
+            // Create new progress record for new user
+            await progressService.createUserProgress(user.uid);
+          }
+          setSynced(true);
+        } catch (error) {
+          console.error('Error loading Firebase progress:', error);
+          setSynced(false);
+        }
+      }
+    };
+
+    loadFirebaseProgress();
+  }, [user]);
+
+  // Sync to localStorage
   useEffect(() => {
     localStorage.setItem('designPatternProgress', JSON.stringify(progress));
   }, [progress]);
+
+  // Sync to Firebase when progress changes
+  useEffect(() => {
+    const syncToFirebase = async () => {
+      if (user && synced) {
+        try {
+          const newPatternsLearned = progress.patternsLearned.filter(
+            id => !defaultProgress.patternsLearned.includes(id)
+          );
+          
+          for (const patternId of newPatternsLearned) {
+            await progressService.markPatternCompleted(user.uid, patternId);
+          }
+        } catch (error) {
+          console.error('Error syncing progress to Firebase:', error);
+        }
+      }
+    };
+
+    const timer = setTimeout(syncToFirebase, 1000);
+    return () => clearTimeout(timer);
+  }, [progress, user, synced]);
 
   const addProblemSubmission = () => {
     setProgress(prev => ({

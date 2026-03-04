@@ -545,6 +545,719 @@ System.out.println(coffee.getDescription()); // Simple Coffee, Milk, Sugar
 System.out.println("$" + coffee.getCost());  // $2.75`,
     codeExplanation: 'The Decorator pattern wraps objects with additional functionality. Each decorator implements the same interface and adds its behavior on top of the wrapped object. Decorators can be stacked to combine multiple behaviors dynamically.',
     alternatives: ['Composite', 'Strategy', 'Chain of Responsibility']
+  },
+  {
+    id: 'builder',
+    name: 'Builder',
+    category: 'Creational',
+    description: 'Separates the construction of a complex object from its representation, allowing the same construction process to create different representations. Builder pattern is useful when an object has many optional parameters or when the construction process is complex.',
+    whenToUse: [
+      'When an object requires many constructor parameters',
+      'When some parameters are optional',
+      'When the construction process involves multiple steps',
+      'When you want to create immutable objects with complex initialization'
+    ],
+    whenNotToUse: [
+      'When the object has few parameters',
+      'When the construction process is simple and straightforward',
+      'When all parameters are required'
+    ],
+    keywords: ['construct object', 'complex creation', 'optional parameters', 'step by step', 'fluent interface', 'immutable', 'construction process'],
+    umlDiagram: `classDiagram
+    class Director {
+        -builder: Builder
+        +construct()
+    }
+    class Builder {
+        <<abstract>>
+        +buildPartA()
+        +buildPartB()
+        +buildPartC()
+        +getResult(): Product
+    }
+    class ConcreteBuilder {
+        -product: Product
+        +buildPartA()
+        +buildPartB()
+        +buildPartC()
+        +getResult(): Product
+    }
+    class Product {
+        -partA
+        -partB
+        -partC
+    }
+    Director o-- Builder
+    ConcreteBuilder --|> Builder
+    ConcreteBuilder --> Product`,
+    javaCode: `// Product class
+class Computer {
+    private String cpu;
+    private String motherboard;
+    private int ram;
+    private String storage;
+    private boolean gpu;
+    
+    private Computer(ComputerBuilder builder) {
+        this.cpu = builder.cpu;
+        this.motherboard = builder.motherboard;
+        this.ram = builder.ram;
+        this.storage = builder.storage;
+        this.gpu = builder.gpu;
+    }
+    
+    public String toString() {
+        return "Computer [CPU: " + cpu + ", MB: " + motherboard + 
+               ", RAM: " + ram + "GB, Storage: " + storage + 
+               ", GPU: " + gpu + "]";
+    }
+    
+    // Builder inner class
+    public static class ComputerBuilder {
+        private String cpu;
+        private String motherboard;
+        private int ram;
+        private String storage;
+        private boolean gpu = false;
+        
+        public ComputerBuilder(String cpu, String motherboard) {
+            this.cpu = cpu;
+            this.motherboard = motherboard;
+        }
+        
+        public ComputerBuilder ram(int ram) {
+            this.ram = ram;
+            return this;
+        }
+        
+        public ComputerBuilder storage(String storage) {
+            this.storage = storage;
+            return this;
+        }
+        
+        public ComputerBuilder gpu(boolean gpu) {
+            this.gpu = gpu;
+            return this;
+        }
+        
+        public Computer build() {
+            return new Computer(this);
+        }
+    }
+}
+
+// Usage
+Computer computer = new Computer.ComputerBuilder("Intel i7", "ASUS Z390")
+    .ram(16)
+    .storage("512GB SSD")
+    .gpu(true)
+    .build();`,
+    codeExplanation: 'The Builder pattern encapsulates the construction logic inside a builder class. The product (Computer) has a private constructor accepting the builder. The builder provides fluent methods for setting optional parameters, improving readability and making it easy to construct complex objects.',
+    alternatives: ['Factory Method', 'Abstract Factory', 'Prototype']
+  },
+  {
+    id: 'prototype',
+    name: 'Prototype',
+    category: 'Creational',
+    description: 'Creates new objects by copying a prototype object rather than creating them from scratch. Prototype pattern is useful when object creation is expensive or when you need to maintain multiple similar objects.',
+    whenToUse: [
+      'When object creation is time-consuming or resource-intensive',
+      'When you need many similar objects',
+      'When you want to avoid subclassing',
+      'When you want to reduce the number of classes in your system'
+    ],
+    whenNotToUse: [
+      'When objects are simple and lightweight',
+      'When deep cloning is complex or problematic',
+      'When circular references exist in objects'
+    ],
+    keywords: ['clone', 'copy object', 'prototype', 'expensive creation', 'duplicate', 'similar objects', 'avoid subclassing'],
+    umlDiagram: `classDiagram
+    class Prototype {
+        <<interface>>
+        +clone(): Prototype
+    }
+    class ConcretePrototype {
+        -property1
+        -property2
+        +clone(): Prototype
+    }
+    class Client {
+        +operation()
+    }
+    Prototype <|.. ConcretePrototype
+    Client --> Prototype`,
+    javaCode: `// Prototype interface
+interface Prototype extends Cloneable {
+    Prototype clone();
+}
+
+// Concrete Prototype
+class Shape implements Prototype {
+    private String color;
+    private int x, y;
+    
+    public Shape(String color, int x, int y) {
+        this.color = color;
+        this.x = x;
+        this.y = y;
+    }
+    
+    public Shape clone() {
+        try {
+            return (Shape) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException("Clone not supported", e);
+        }
+    }
+    
+    public void setColor(String color) {
+        this.color = color;
+    }
+    
+    public String toString() {
+        return "Shape [color=" + color + ", x=" + x + ", y=" + y + "]";
+    }
+}
+
+// Usage
+Shape original = new Shape("Red", 10, 20);
+Shape copy1 = original.clone();
+Shape copy2 = original.clone();
+
+copy1.setColor("Blue");
+System.out.println("Original: " + original);
+System.out.println("Copy1: " + copy1);
+System.out.println("Copy2: " + copy2);`,
+    codeExplanation: 'The Prototype pattern involves creating an object that implements the Cloneable interface. The clone() method creates a shallow copy of the object. This is more efficient than creating a new object from scratch, especially for complex objects.',
+    alternatives: ['Factory Method', 'Abstract Factory', 'Builder']
+  },
+  {
+    id: 'facade',
+    name: 'Facade',
+    category: 'Structural',
+    description: 'Provides a unified, simplified interface to a set of interfaces in a subsystem. Facade defines a higher-level interface that makes the subsystem easier to use by hiding its complexity.',
+    whenToUse: [
+      'When you want to provide a simple interface to a complex subsystem',
+      'When you want to decouple client code from complex components',
+      'When you need to simplify a library or framework',
+      'When you want to layer subsystems'
+    ],
+    whenNotToUse: [
+      'When clients need to directly access low-level components',
+      'When the facade becomes more complex than the subsystem',
+      'When adding a facade would limit flexibility'
+    ],
+    keywords: ['simplify interface', 'complex subsystem', 'wrapper', 'unified interface', 'hide complexity', 'higher-level', 'decouple'],
+    umlDiagram: `classDiagram
+    class Facade {
+        -subsystemA: SubsystemA
+        -subsystemB: SubsystemB
+        +operation()
+    }
+    class SubsystemA {
+        +operationA()
+    }
+    class SubsystemB {
+        +operationB()
+    }
+    class Client
+    Client --> Facade
+    Facade --> SubsystemA
+    Facade --> SubsystemB`,
+    javaCode: `// Complex subsystem classes
+class CPU {
+    public void freeze() { System.out.println("Freezing CPU..."); }
+    public void jump(long position) { System.out.println("Jumping to " + position); }
+    public void execute() { System.out.println("Executing..."); }
+}
+
+class Memory {
+    public void load(long position, byte[] data) {
+        System.out.println("Loading " + data.length + " bytes at " + position);
+    }
+}
+
+class HardDrive {
+    public byte[] read(long lba, int size) {
+        System.out.println("Reading " + size + " bytes from sector " + lba);
+        return new byte[size];
+    }
+}
+
+// Facade
+class ComputerFacade {
+    private CPU cpu;
+    private Memory memory;
+    private HardDrive hardDrive;
+    
+    public ComputerFacade() {
+        this.cpu = new CPU();
+        this.memory = new Memory();
+        this.hardDrive = new HardDrive();
+    }
+    
+    public void start() {
+        System.out.println("=== Starting Computer ===");
+        cpu.freeze();
+        memory.load(0, hardDrive.read(0, 1024));
+        cpu.jump(0);
+        cpu.execute();
+        System.out.println("Computer started!\\n");
+    }
+}
+
+// Usage - clients only interact with facade
+ComputerFacade computer = new ComputerFacade();
+computer.start();`,
+    codeExplanation: 'The Facade pattern provides a unified interface (ComputerFacade) that simplifies interactions with complex subsystems (CPU, Memory, HardDrive). Clients only need to know about the facade, not the internal complexity.',
+    alternatives: ['Adapter', 'Bridge', 'Proxy']
+  },
+  {
+    id: 'composite',
+    name: 'Composite',
+    category: 'Structural',
+    description: 'Composes objects into tree structures to represent part-whole hierarchies. Composite pattern lets clients treat individual objects and compositions of objects uniformly.',
+    whenToUse: [
+      'When you want to represent hierarchies of objects',
+      'When clients should ignore composition or aggregation',
+      'When you want to treat primitive and composite objects uniformly',
+      'When building tree structures like file systems or GUI components'
+    ],
+    whenNotToUse: [
+      'When the hierarchy is too deep',
+      'When different types need different behavior',
+      'When performance is critical'
+    ],
+    keywords: ['tree structure', 'part-whole', 'hierarchy', 'composite', 'leaf', 'uniform treatment', 'recursive composition'],
+    umlDiagram: `classDiagram
+    class Component {
+        <<abstract>>
+        +operation()
+        +add(Component)
+        +remove(Component)
+        +getChild(int)
+    }
+    class Leaf {
+        +operation()
+    }
+    class Composite {
+        -children: List
+        +operation()
+        +add(Component)
+        +remove(Component)
+        +getChild(int)
+    }
+    Component <|-- Leaf
+    Component <|-- Composite
+    Composite o-- Component`,
+    javaCode: `import java.util.ArrayList;
+import java.util.List;
+
+// Component interface
+abstract class FileSystemNode {
+    protected String name;
+    
+    public FileSystemNode(String name) {
+        this.name = name;
+    }
+    
+    public abstract int getSize();
+    public abstract void display(String indent);
+}
+
+// Leaf
+class File extends FileSystemNode {
+    private int size;
+    
+    public File(String name, int size) {
+        super(name);
+        this.size = size;
+    }
+    
+    public int getSize() {
+        return size;
+    }
+    
+    public void display(String indent) {
+        System.out.println(indent + "File: " + name + " (" + size + " bytes)");
+    }
+}
+
+// Composite
+class Directory extends FileSystemNode {
+    private List<FileSystemNode> children = new ArrayList<>();
+    
+    public Directory(String name) {
+        super(name);
+    }
+    
+    public void add(FileSystemNode node) {
+        children.add(node);
+    }
+    
+    public void remove(FileSystemNode node) {
+        children.remove(node);
+    }
+    
+    public int getSize() {
+        int size = 0;
+        for (FileSystemNode child : children) {
+            size += child.getSize();
+        }
+        return size;
+    }
+    
+    public void display(String indent) {
+        System.out.println(indent + "Directory: " + name);
+        for (FileSystemNode child : children) {
+            child.display(indent + "  ");
+        }
+    }
+}
+
+// Usage
+Directory root = new Directory("root");
+Directory documents = new Directory("Documents");
+File file1 = new File("resume.pdf", 100);
+File file2 = new File("letter.txt", 50);
+
+documents.add(file1);
+documents.add(file2);
+root.add(documents);
+root.add(new File("image.jpg", 500));
+
+root.display("");
+System.out.println("Total size: " + root.getSize() + " bytes");`,
+    codeExplanation: 'The Composite pattern defines a component interface (FileSystemNode) with leaf (File) and composite (Directory) implementations. Directories can contain both files and other directories, creating a tree structure. Clients can treat files and directories uniformly.',
+    alternatives: ['Decorator', 'Iterator', 'Visitor']
+  },
+  {
+    id: 'command',
+    name: 'Command',
+    category: 'Behavioral',
+    description: 'Encapsulates a request as an object, allowing you to parameterize clients with different requests, queue requests, and support undoable operations.',
+    whenToUse: [
+      'When you want to parameterize objects with requests',
+      'When you want to queue requests, schedule them, or execute them remotely',
+      'When you want to support undo/redo functionality',
+      'When you want to structure a system around high-level operations'
+    ],
+    whenNotToUse: [
+      'When commands are simple and infrequent',
+      'When you don\'t need queuing or undo functionality',
+      'When the overhead of command objects is not justified'
+    ],
+    keywords: ['encapsulate request', 'undo redo', 'queue request', 'command object', 'execute', 'invoke', 'macro', 'callback'],
+    umlDiagram: `classDiagram
+    class Command {
+        <<interface>>
+        +execute()
+        +undo()
+    }
+    class ConcreteCommand {
+        -receiver: Receiver
+        -arguments
+        +execute()
+        +undo()
+    }
+    class Receiver {
+        +action()
+    }
+    class Invoker {
+        -command: Command
+        +setCommand(Command)
+        +executeCommand()
+    }
+    Command <|.. ConcreteCommand
+    ConcreteCommand --> Receiver
+    Invoker --> Command`,
+    javaCode: `import java.util.ArrayList;
+import java.util.List;
+
+// Command interface
+interface Command {
+    void execute();
+    void undo();
+}
+
+// Receiver
+class Light {
+    public void on() {
+        System.out.println("Light is ON");
+    }
+    
+    public void off() {
+        System.out.println("Light is OFF");
+    }
+}
+
+// Concrete Commands
+class LightOnCommand implements Command {
+    private Light light;
+    
+    public LightOnCommand(Light light) {
+        this.light = light;
+    }
+    
+    public void execute() {
+        light.on();
+    }
+    
+    public void undo() {
+        light.off();
+    }
+}
+
+class LightOffCommand implements Command {
+    private Light light;
+    
+    public LightOffCommand(Light light) {
+        this.light = light;
+    }
+    
+    public void execute() {
+        light.off();
+    }
+    
+    public void undo() {
+        light.on();
+    }
+}
+
+// Invoker
+class RemoteControl {
+    private List<Command> commandHistory = new ArrayList<>();
+    
+    public void executeCommand(Command command) {
+        command.execute();
+        commandHistory.add(command);
+    }
+    
+    public void undo() {
+        if (!commandHistory.isEmpty()) {
+            Command command = commandHistory.remove(commandHistory.size() - 1);
+            command.undo();
+        }
+    }
+}
+
+// Usage
+Light light = new Light();
+RemoteControl remote = new RemoteControl();
+
+remote.executeCommand(new LightOnCommand(light));
+remote.executeCommand(new LightOffCommand(light));
+remote.undo();
+remote.undo();`,
+    codeExplanation: 'The Command pattern encapsulates requests as objects (LightOnCommand, LightOffCommand). The invoker (RemoteControl) holds and executes commands without knowing their details. Commands can be queued, logged, and undone by maintaining history.',
+    alternatives: ['Callback', 'Strategy', 'Prototype']
+  },
+  {
+    id: 'state',
+    name: 'State',
+    category: 'Behavioral',
+    description: 'Allows an object to alter its behavior when its internal state changes. The object will appear to change its class. State pattern is useful when an object\'s behavior depends on its state and must change at runtime.',
+    whenToUse: [
+      'When behavior depends on state and changes at runtime',
+      'When you have large conditional statements based on state',
+      'When state transitions are complex',
+      'When you want to eliminate large conditional statements'
+    ],
+    whenNotToUse: [
+      'When there are only a few states',
+      'When state transitions are simple',
+      'When objects rarely change state'
+    ],
+    keywords: ['state dependent', 'behavior change', 'state machine', 'state transition', 'context', 'eliminate conditionals'],
+    umlDiagram: `classDiagram
+    class Context {
+        -state: State
+        +setState(State)
+        +request()
+    }
+    class State {
+        <<interface>>
+        +handle(Context)
+    }
+    class ConcreteStateA {
+        +handle(Context)
+    }
+    class ConcreteStateB {
+        +handle(Context)
+    }
+    Context o-- State
+    State <|.. ConcreteStateA
+    State <|.. ConcreteStateB`,
+    javaCode: `// State interface
+interface TCPState {
+    void open(TCPConnection connection);
+    void close(TCPConnection connection);
+    void send(TCPConnection connection, String data);
+}
+
+// Concrete States
+class TCPEstablished implements TCPState {
+    public void open(TCPConnection connection) {
+        System.out.println("Connection already established");
+    }
+    
+    public void close(TCPConnection connection) {
+        System.out.println("Closing connection...");
+        connection.setState(new TCPClosed());
+    }
+    
+    public void send(TCPConnection connection, String data) {
+        System.out.println("Sending: " + data);
+    }
+}
+
+class TCPClosed implements TCPState {
+    public void open(TCPConnection connection) {
+        System.out.println("Opening connection...");
+        connection.setState(new TCPEstablished());
+    }
+    
+    public void close(TCPConnection connection) {
+        System.out.println("Already closed");
+    }
+    
+    public void send(TCPConnection connection, String data) {
+        System.out.println("Error: Cannot send data, connection closed");
+    }
+}
+
+// Context
+class TCPConnection {
+    private TCPState state = new TCPClosed();
+    
+    public void setState(TCPState state) {
+        this.state = state;
+    }
+    
+    public void open() {
+        state.open(this);
+    }
+    
+    public void close() {
+        state.close(this);
+    }
+    
+    public void send(String data) {
+        state.send(this, data);
+    }
+}
+
+// Usage
+TCPConnection connection = new TCPConnection();
+connection.open();
+connection.send("Hello");
+connection.close();
+connection.send("Goodbye");`,
+    codeExplanation: 'The State pattern encapsulates state-dependent behavior in separate state classes. The context (TCPConnection) delegates requests to the current state object. Changing behavior is as simple as changing the state reference.',
+    alternatives: ['Strategy', 'Template Method', 'Bridge']
+  },
+  {
+    id: 'template-method',
+    name: 'Template Method',
+    category: 'Behavioral',
+    description: 'Defines the skeleton of an algorithm in a method, deferring some steps to subclasses. Template Method lets subclasses redefine certain steps without changing the algorithm\'s structure.',
+    whenToUse: [
+      'When you have a common algorithm with varying steps',
+      'When you want to avoid code duplication',
+      'When you want to control subclass extensions',
+      'When the algorithm steps have a specific order that must be maintained'
+    ],
+    whenNotToUse: [
+      'When the algorithm is simple',
+      'When subclasses have completely different implementations',
+      'When you need dynamic behavior changes'
+    ],
+    keywords: ['algorithm structure', 'defer steps', 'subclass implementation', 'skeleton', 'hook methods', 'invariant', 'varying steps'],
+    umlDiagram: `classDiagram
+    class AbstractClass {
+        <<abstract>>
+        +templateMethod()
+        #primitiveOperationA()
+        #primitiveOperationB()
+        +concreteOperation()
+    }
+    class ConcreteClassA {
+        #primitiveOperationA()
+        #primitiveOperationB()
+    }
+    class ConcreteClassB {
+        #primitiveOperationA()
+        #primitiveOperationB()
+    }
+    AbstractClass <|-- ConcreteClassA
+    AbstractClass <|-- ConcreteClassB`,
+    javaCode: `// Abstract class with template method
+abstract class DataProcessor {
+    // Template method - defines the structure
+    public final void process(String filename) {
+        readData(filename);
+        parseData();
+        displayData();
+    }
+    
+    // Common implementation
+    private void readData(String filename) {
+        System.out.println("Reading file: " + filename);
+    }
+    
+    // Steps to be implemented by subclasses
+    protected abstract void parseData();
+    protected abstract void displayData();
+}
+
+// Concrete implementations
+class CSVProcessor extends DataProcessor {
+    protected void parseData() {
+        System.out.println("Parsing CSV data...");
+        System.out.println("  - Splitting by comma");
+        System.out.println("  - Handling quoted fields");
+    }
+    
+    protected void displayData() {
+        System.out.println("Displaying data in table format");
+    }
+}
+
+class JSONProcessor extends DataProcessor {
+    protected void parseData() {
+        System.out.println("Parsing JSON data...");
+        System.out.println("  - Validating JSON structure");
+        System.out.println("  - Building object tree");
+    }
+    
+    protected void displayData() {
+        System.out.println("Displaying data in JSON format");
+    }
+}
+
+class XMLProcessor extends DataProcessor {
+    protected void parseData() {
+        System.out.println("Parsing XML data...");
+        System.out.println("  - Validating XML schema");
+        System.out.println("  - Building DOM tree");
+    }
+    
+    protected void displayData() {
+        System.out.println("Displaying data in XML tree format");
+    }
+}
+
+// Usage
+DataProcessor csvProcessor = new CSVProcessor();
+csvProcessor.process("data.csv");
+
+System.out.println();
+
+DataProcessor jsonProcessor = new JSONProcessor();
+jsonProcessor.process("data.json");`,
+    codeExplanation: 'The Template Method pattern defines the skeleton in an abstract method (process). The algorithm steps are decomposed into protected abstract methods that subclasses implement. This maintains algorithmic structure while allowing variations in specific steps.',
+    alternatives: ['Strategy', 'State', 'Factory Method']
   }
 ];
 
