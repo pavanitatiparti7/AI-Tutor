@@ -47,3 +47,15 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+
+## AI recommendation feature
+
+The app now includes a serverless AI recommendation flow for design patterns.
+
+- Provider: Google Gemini
+- Purpose: analyze a user's software problem description and recommend one of the existing design patterns already available in the app
+- Flow: the frontend sends the problem to the Netlify function at /.netlify/functions/recommendPattern, which calls Gemini and validates the returned pattern ID against the local design pattern dataset
+- Fallback: if the AI request fails, times out, or returns an invalid pattern, the existing rule-based keyword matcher is used
+- Required environment variable: GEMINI_API_KEY
+
+To run locally with the AI feature enabled, add GEMINI_API_KEY to your environment before starting Netlify Dev or deploying the app.

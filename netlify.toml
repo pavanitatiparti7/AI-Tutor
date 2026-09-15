@@ -12,6 +12,15 @@
 [context.production]
   command = "npm run build"
   publish = "dist"
+
+  [[context.production.headers]]
+    for = "/*"
+    [context.production.headers.values]
+      X-Content-Type-Options = "nosniff"
+      X-Frame-Options = "SAMEORIGIN"
+      X-XSS-Protection = "1; mode=block"
+      Referrer-Policy = "strict-origin-when-cross-origin"
+      Content-Security-Policy = "default-src 'self' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.firebase.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; manifest-src 'self';"
   
 # Deploy preview context
 [context.deploy-preview]
@@ -28,16 +37,6 @@
   from = "/*"
   to = "/index.html"
   status = 200
-
-# Security headers
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "SAMEORIGIN"
-    X-XSS-Protection = "1; mode=block"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.firebase.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; manifest-src 'self';"
 
 # Cache headers for assets
 [[headers]]
@@ -59,7 +58,7 @@
 
 [dev]
   command = "npm run dev"
-  port = 5173
+  port = 8888
   publish = "dist"
 
 [functions]

@@ -4,9 +4,10 @@ import { Header } from '@/components/Header';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
-import { analyzeAndFindPattern, designPatterns } from '@/data/designPatterns';
+import { designPatterns } from '@/data/designPatterns';
 import { useProgress } from '@/context/ProgressContext';
 import { useAuth } from '@/context/AuthContext';
+import { getPatternRecommendation } from '@/lib/recommendationService';
 import { Sparkles, ArrowRight, Lightbulb, Code2, Layers, Workflow, LogIn, UserPlus } from 'lucide-react';
 
 const exampleProblems = [
@@ -46,10 +47,7 @@ export default function Index() {
     setIsAnalyzing(true);
     addProblemSubmission();
     
-    // Simulate AI analysis delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    const pattern = analyzeAndFindPattern(problemStatement);
+    const pattern = await getPatternRecommendation(problemStatement);
     setIsAnalyzing(false);
     
     if (pattern) {

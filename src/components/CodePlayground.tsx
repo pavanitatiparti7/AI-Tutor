@@ -25,21 +25,14 @@ export function CodePlayground({ initialCode, language = 'java' }: CodePlaygroun
     setResult(null);
 
     try {
-      // Using Piston API - free public code execution engine
-      const response = await fetch('https://emkc.org/api/v2/piston/execute', {
+      const response = await fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          language: 'java',
-          version: '15.0.2',
-          files: [
-            {
-              name: 'Main.java',
-              content: code,
-            },
-          ],
+          source_code: code,
+          language_id: 62,
         }),
       });
 
@@ -48,11 +41,21 @@ export function CodePlayground({ initialCode, language = 'java' }: CodePlaygroun
       }
 
       const data = await response.json();
-      
+      const stdout = typeof data.stdout === 'string' ? data.stdout : '';
+      const stderr = typeof data.stderr === 'string' ? data.stderr : '';
+      const compileOutput = typeof data.compile_output === 'string' ? data.compile_output : '';
+      const status = data.status ?? {};
+      const statusId = typeof status.id === 'number' ? status.id : -1;
+      const statusDescription = typeof status.description === 'string' ? status.description : '';
+      const isAccepted = statusId === 3;
+      const errorMessage = isAccepted
+        ? ''
+        : [stderr, compileOutput, statusDescription && statusDescription !== 'Accepted' ? statusDescription : ''].filter(Boolean).join('\n') || 'Execution failed';
+
       setResult({
-        output: data.run?.stdout || '',
-        error: data.run?.stderr || data.compile?.stderr || '',
-        exitCode: data.run?.code ?? -1,
+        output: stdout,
+        error: errorMessage,
+        exitCode: isAccepted ? 0 : 1,
       });
     } catch (error) {
       setResult({
